@@ -1,0 +1,60 @@
+[
+  { "category": "憲法", "law_name": "中華民國憲法", "law_code": "A0000001", "enabled": true },
+
+  { "category": "民法", "law_name": "民法", "law_code": "B0000001", "enabled": true },
+
+  { "category": "民事特別法", "law_name": "消費者保護法", "law_code": "J0170001", "enabled": true },
+  { "category": "民事特別法", "law_name": "金融消費者保護法", "law_code": "G0380226", "enabled": true },
+  { "category": "民事特別法", "law_name": "土地法", "law_code": "D0060001", "enabled": true },
+
+  { "category": "刑法", "law_name": "中華民國刑法", "law_code": "C0000001", "enabled": true },
+
+  { "category": "刑事特別法", "law_name": "毒品危害防制條例", "law_code": "C0000008", "enabled": true },
+  { "category": "刑事特別法", "law_name": "貪污治罪條例", "law_code": "C0000007", "enabled": true },
+  { "category": "刑事特別法", "law_name": "槍砲彈藥刀械管制條例", "law_code": "D0080047", "enabled": true },
+  { "category": "刑事特別法", "law_name": "組織犯罪防制條例", "law_code": "C0000013", "enabled": true },
+  { "category": "刑事特別法", "law_name": "洗錢防制法", "law_code": "G0380131", "enabled": true },
+  { "category": "刑事特別法", "law_name": "性侵害犯罪防治法", "law_code": "D0050074", "enabled": true },
+  { "category": "刑事特別法", "law_name": "兒童及少年性剝削防制條例", "law_code": "D0050023", "enabled": true },
+  { "category": "刑事特別法", "law_name": "詐欺犯罪危害防制條例", "law_code": "D0080230", "enabled": true },
+
+  { "category": "商事法", "law_name": "公司法", "law_code": "J0080001", "enabled": true },
+  { "category": "商事法", "law_name": "證券交易法", "law_code": "G0400001", "enabled": true },
+  { "category": "商事法", "law_name": "保險法", "law_code": "G0390002", "enabled": true },
+  { "category": "商事法", "law_name": "海商法", "law_code": "K0070002", "enabled": true },
+  { "category": "商事法", "law_name": "票據法", "law_code": "G0380028", "enabled": true },
+
+  { "category": "民事訴訟法", "law_name": "民事訴訟法", "law_code": "B0010001", "enabled": true },
+
+  { "category": "民訴特別法", "law_name": "家事事件法", "law_code": "B0010009", "enabled": true },
+  { "category": "民訴特別法", "law_name": "非訟事件法", "law_code": "B0010005", "enabled": true },
+  { "category": "民訴特別法", "law_name": "強制執行法", "law_code": "B0010004", "enabled": true },
+  { "category": "民訴特別法", "law_name": "破產法", "law_code": "B0010006", "enabled": true },
+  { "category": "民訴特別法", "law_name": "消費者債務清理條例", "law_code": "B0010042", "enabled": true },
+  { "category": "民訴特別法", "law_name": "提存法", "law_code": "B0010012", "enabled": true },
+
+  { "category": "刑事訴訟法", "law_name": "刑事訴訟法", "law_code": "C0010001", "enabled": true },
+
+  { "category": "刑訴特別法", "law_name": "少年事件處理法", "law_code": "C0010011", "enabled": true },
+  { "category": "刑訴特別法", "law_name": "軍事審判法", "law_code": "F0120008", "enabled": true},
+  { "category": "刑訴特別法", "law_name": "刑事補償法", "law_code": "C0010009", "enabled": true },
+  { "category": "刑訴特別法", "law_name": "速審法（刑事妥速審判法）", "law_code": "C0010027", "enabled": true },
+  { "category": "刑訴特別法", "law_name": "證人保護法", "law_code": "A0030161", "enabled": true },
+
+  { "category": "行政法", "law_name": "行政程序法", "law_code": "A0030055", "enabled": true },
+  { "category": "行政法", "law_name": "行政罰法", "law_code": "A0030210", "enabled": true },
+  { "category": "行政法", "law_name": "行政執行法", "law_code": "A0030023", "enabled": true },
+  { "category": "行政法", "law_name": "訴願法", "law_code": "A0030020", "enabled": true },
+  { "category": "行政法", "law_name": "行政訴訟法", "law_code": "A0030154", "enabled": true },
+  { "category": "行政法", "law_name": "國家賠償法", "law_code": "I0020003", "enabled": true },
+  { "category": "行政法", "law_name": "公寓大廈管理條例", "law_code": "D0070118", "enabled": true },
+  { "category": "行政法", "law_name": "勞動基準法", "law_code": "N0030001", "enabled": true },
+  { "category": "行政法", "law_name": "性別平等工作法", "law_code": "N0030014", "enabled": true },
+  { "category": "行政法", "law_name": "全民健康保險法", "law_code": "L0060001", "enabled": true },
+  { "category": "行政法", "law_name": "警察職權行使法", "law_code": "D0080145", "enabled": true },
+  { "category": "行政法", "law_name": "社會秩序維護法", "law_code": "D0080067", "enabled": true },
+  { "category": "行政法", "law_name": "集會遊行法", "law_code": "D0080058", "enabled": true },
+  { "category": "行政法", "law_name": "道路交通管理處罰條例", "law_code": "K0040012", "enabled": true },
+
+  { "category": "組織法", "law_name": "法院組織法", "law_code": "A0010053", "enabled": true }
+]

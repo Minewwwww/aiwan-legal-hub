@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣法學檢索系統</title>
+  <style>
+    :root {
+      --bg-page: #eef5ee;
+      --bg-card: rgba(252, 255, 251, 0.92);
+      --text-main: #1b2e22;
+      --text-muted: #4f6a58;
+      --border-soft: rgba(64, 114, 78, 0.2);
+      --brand-start: #1f4d36;
+      --brand-mid: #2f6f4e;
+      --brand-end: #4c8c62;
+      --accent-moss: #6b9e5e;
+      --accent-amber: #b8843f;
+      --radius-lg: 18px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --shadow-card:
+        0 18px 36px -14px rgba(27, 67, 45, 0.14),
+        0 4px 12px -2px rgba(27, 46, 34, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 70% 50% at 8% 0%, rgba(134, 189, 132, 0.34), transparent 62%),
+        linear-gradient(160deg, #ecf4eb 0%, #f5f9f2 48%, #e4f0e6 100%);
+    }
+
+    header {
+      background: linear-gradient(125deg, rgba(24, 59, 41, 0.95), rgba(43, 98, 69, 0.94) 52%, rgba(72, 130, 88, 0.92));
+      color: #f6fbf6;
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand-title { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: rgba(232, 245, 228, 0.24);
+      border: 1px solid rgba(232, 245, 228, 0.34);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    header h1 { margin: 0; font-size: 20px; font-weight: 800; }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .schedule-pill {
+      background: rgba(245, 251, 244, 0.16);
+      border: 1px solid rgba(232, 245, 228, 0.34);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: rgba(15, 38, 25, 0.28);
+      padding: 4px;
+      border-radius: 13px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: rgba(242, 250, 242, 0.92);
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+    }
+
+    .nav-tab.active { background: #f5fbf4; color: var(--brand-start); }
+
+    .container {
+      max-width: 1160px;
+      margin: 28px auto 52px;
+      padding: 0 18px;
+      display: grid;
+      gap: 22px;
+    }
+
+    .tab-panel { display: none; gap: 22px; }
+    .tab-panel.active { display: grid; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--brand-start), var(--brand-end), var(--accent-moss));
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title, .card h2 {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .section-title::before, .card h2::before {
+      content: "";
+      width: 5px; height: 19px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--brand-start), var(--accent-moss));
+    }
+
+    .result-counter {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--brand-start);
+      background: #e7f3e6;
+      border: 1px solid #b8d5b8;
+      padding: 4px 13px;
+      border-radius: 999px;
+    }
+
+    .category-group, .subcat-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .category-group { margin-bottom: 14px; }
+
+    .cat-btn {
+      padding: 8px 16px;
+      border: 1.5px solid #c2d6c3;
+      border-radius: 999px;
+      background: #fff;
+      color: #2f4b39;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cat-btn.active {
+      background: linear-gradient(135deg, var(--brand-start), var(--brand-mid));
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .subfilter-panel {
+      display: none;
+      background: #f3f9f2;
+      border: 1.5px dashed #92b895;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .subfilter-panel.visible { display: block; }
+    .subfilter-label { font-size: 12.5px; font-weight: 800; color: var(--brand-mid); margin-bottom: 8px; }
+
+    .subcat-btn {
+      padding: 6px 13px;
+      border: 1.5px solid #bfd4c0;
+      border-radius: 8px;
+      background: #fff;
+      color: #2f4b39;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .subcat-btn.active {
+      background: linear-gradient(135deg, #3f7d55, #6b9e5e);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    input, select, textarea {
+      padding: 10px 14px;
+      border: 1.5px solid #c2d4c3;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text-main);
+    }
+    input[type="text"] { flex: 1; min-width: 200px; }
+    textarea { width: 100%; min-height: 130px; resize: vertical; line-height: 1.65; }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--brand-mid), var(--brand-end));
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    button.secondary-btn {
+      background: #eaf4e9;
+      color: var(--brand-start);
+      border: 1px solid #bfd7bf;
+    }
+
+    .statute-item, .item-box {
+      border: 1px solid #d5e5d5;
+      border-left: 4px solid var(--brand-mid);
+      border-radius: var(--radius-md);
+      padding: 15px 17px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .statute-head, .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge, .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-right: 6px;
+    }
+
+    .badge { background: #e4f1e3; color: var(--brand-start); }
+    .tag { background: #e3f0e2; color: #2f6f4e; }
+    .law-label { font-weight: 800; color: #1f3327; margin-right: 4px; }
+    .article-label {
+      font-weight: 700;
+      color: var(--brand-mid);
+      background: #e9f3e8;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .statute-content, .content {
+      margin: 8px 0 0 0;
+      font-size: 14.5px;
+      line-height: 1.78;
+      white-space: pre-line;
+      tab-size: 4;
+    }
+
+    .para-no {
+      display: inline-block;
+      min-width: 1.6em;
+      margin-right: 4px;
+      color: var(--brand-mid);
+      font-style: italic;
+      font-weight: 700;
+    }
+
+    .collapse-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .toggle-btn {
+      padding: 6px 13px;
+      font-size: 13px;
+      border-radius: 8px;
+      background: #eaf4e9;
+      color: var(--brand-start);
+      border: 1px solid #bfd7bf;
+    }
+    .toggle-btn.open { background: linear-gradient(135deg, var(--brand-start), var(--brand-end)); color: #fff; }
+    .collapse-panel { display: none; margin-top: 10px; }
+    .collapse-panel.open { display: block; }
+    .ruling-reasoning {
+      padding: 11px 13px;
+      background: #f0f6ef;
+      border-left: 3px solid #7ea67e;
+      border-radius: 8px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      white-space: pre-line;
+    }
+    .meta, .muted { font-size: 13px; color: var(--text-muted); }
+
+    .disclaimer-box {
+      background: #f6faf4;
+      border: 1px solid #c3dcc2;
+      border-left: 4px solid var(--accent-amber);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 13px;
+      color: #3a5242;
+      margin-bottom: 14px;
+    }
+
+    .analysis-result-box {
+      background: #fff;
+      border: 1px solid #cfe2cf;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      line-height: 1.8;
+      font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand-title">
+        <h1>台灣法學多功能檢索</h1>
+        <span class="brand-badge">法學資料庫</span>
+      </div>
+      <div class="header-actions">
+        <nav class="nav-tabs" aria-label="三大類別導覽">
+          <button type="button" class="nav-tab active" data-tab="statutes" onclick="switchTab('statutes', this)">法規彙編</button>
+          <button type="button" class="nav-tab" data-tab="xianpan" onclick="switchTab('xianpan', this)">憲判字</button>
+          <button type="button" class="nav-tab" data-tab="shizi" onclick="switchTab('shizi', this)">大法官釋字</button>
+          <button type="button" class="nav-tab" data-tab="notes" onclick="switchTab('notes', this)">案件分析(僅供參考)</button>
+          <button type="button" class="nav-tab" data-tab="know" onclick="switchTab('know', this)">名詞解釋</button>
+        </nav>
+        <span class="schedule-pill">{{ schedule_info or "每日 00:00（Asia/Taipei）自動背景同步" }}</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="panel-statutes" class="tab-panel active">
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">法規彙編 — 選擇法域分類 :</div>
+          <span id="statuteCountBadge" class="result-counter">共 0 筆</span>
+        </div>
+
+        <div class="category-group" id="categoryGroup"></div>
+
+        <div id="subfilterPanel" class="subfilter-panel">
+          <div class="subfilter-label">指定單一法規：</div>
+          <div id="lawGroup" class="subcat-group"></div>
+        </div>
+
+        <div class="form-row">
+          <input type="text" id="statuteQuery" placeholder="輸入條號或法條關鍵字..." onkeydown="if(event.key==='Enter') runStatuteSearch()" />
+          <button type="button" onclick="runStatuteSearch()">檢索法條</button>
+        </div>
+
+        <div id="statuteResults">載入中...</div>
+      </div>
+    </section>
+
+    <section id="panel-xianpan" class="tab-panel">
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">憲法法庭判決（憲判字）</div>
+          <span id="xianpanCountBadge" class="result-counter">共 0 筆</span>
+        </div>
+        <div class="category-group" id="xianpanYearGroup">
+          <button type="button" class="cat-btn active" onclick="selectXianpanGroup('全部', this)">全部年度</button>
+          <button type="button" class="cat-btn" onclick="selectXianpanGroup('111年', this)">111年</button>
+          <button type="button" class="cat-btn" onclick="selectXianpanGroup('112年', this)">112年</button>
+          <button type="button" class="cat-btn" onclick="selectXianpanGroup('113年', this)">113年</button>
+          <button type="button" class="cat-btn" onclick="selectXianpanGroup('114年', this)">114年</button>
+          <button type="button" class="cat-btn" onclick="selectXianpanGroup('115年', this)">115年</button>
+        </div>
+        <div class="form-row">
+          <input type="text" id="xianpanQuery" placeholder="輸入案號、案名或關鍵字..." onkeydown="if(event.key==='Enter') runRulingSearch('憲判字')" />
+          <button type="button" onclick="runRulingSearch('憲判字')">檢索憲判字</button>
+        </div>
+        <div id="xianpanResults">載入中...</div>
+      </div>
+    </section>
+
+    <section id="panel-shizi" class="tab-panel">
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">司法院大法官解釋（釋字第1號～第813號）</div>
+          <span id="shiziCountBadge" class="result-counter">共 0 筆</span>
+        </div>
+        <div class="category-group" id="shiziRangeGroup">
+          <button type="button" class="cat-btn active" onclick="selectShiziGroup('全部', this)">全部釋字</button>
+          <button type="button" class="cat-btn" onclick="selectShiziGroup('釋字 1~200', this)">釋字 1~200</button>
+          <button type="button" class="cat-btn" onclick="selectShiziGroup('釋字 201~500', this)">釋字 201~500</button>
+          <button type="button" class="cat-btn" onclick="selectShiziGroup('釋字 501~700', this)">釋字 501~700</button>
+          <button type="button" class="cat-btn" onclick="selectShiziGroup('釋字 701~813', this)">釋字 701~813</button>
+        </div>
+        <div class="form-row">
+          <input type="text" id="shiziQuery" placeholder="輸入釋字號、解釋爭點或關鍵字..." onkeydown="if(event.key==='Enter') runRulingSearch('大法官釋字')" />
+          <button type="button" onclick="runRulingSearch('大法官釋字')">檢索釋字</button>
+        </div>
+        <div id="shiziResults">載入中...</div>
+      </div>
+    </section>
+
+    <section id="panel-notes" class="tab-panel">
+      <div class="card">
+        <div class="section-header">
+          <h2>法學 AI 案件分析</h2>
+          <span id="analysisMetaBadge" class="result-counter">RAG 資料庫檢索</span>
+        </div>
+
+        <div class="disclaimer-box">
+          系統會先從本機 <code>legal_hub.db</code> 檢索相關法條、憲判字與大法官釋字，再交由 AI 整理爭點與脈絡；分析結果僅供法學研究參考，不構成正式法律意見。
+        </div>
+
+        <div class="form-row">
+          <button type="button" class="secondary-btn" onclick="fillSampleCase('admin')">例如：行政裁罰與明確性</button>
+        </div>
+
+        <textarea
+          id="caseQueryInput"
+          placeholder="請輸入案件事實、爭點或問題（例如：當事人未辦理營業登記遭稅捐機關裁罰並補稅，是否涉及一行為不二罰或比例原則？）"
+          onkeydown="if((event.ctrlKey || event.metaKey) && event.key==='Enter') runCaseAnalysis()"
+        ></textarea>
+
+        <div class="form-row" style="margin-top: 12px; margin-bottom: 0;">
+          <button type="button" id="btnRunAnalysis" onclick="runCaseAnalysis()">開始分析</button>
+          <button type="button" class="secondary-btn" onclick="clearCaseAnalysis()">清空</button>
+          <span id="analysisStatus" class="muted">支援 Ctrl + Enter 快速送出</span>
+        </div>
+      </div>
+
+      <div class="card" id="analysisResultCard" style="display: none;">
+        <div class="section-header">
+          <h2>分析報告</h2>
+          <span id="analysisKeywordsBadge" class="result-counter">關鍵詞：—</span>
+        </div>
+
+        <div id="analysisOutput" class="analysis-result-box"></div>
+      </div>
+    </section>
+
+    <section id="panel-know" class="tab-panel">
+      <div class="card">
+        <div class="section-header">
+          <h2>法學名詞解釋</h2>
+          <span id="knowCountBadge" class="result-counter">資料庫檢索</span>
+        </div>
+        <div class="form-row">
+          <input type="text" id="knowQuery" placeholder="輸入法學名詞（例如：信賴保護原則、比例原則、具體危險犯）..." onkeydown="if(event.key==='Enter') runKnowSearch()" />
+          <button type="button" onclick="runKnowSearch()">查詢名詞</button>
+        </div>
+        <div class="category-group">
+          <button type="button" class="subcat-btn" onclick="quickKnow('比例原則')">比例原則</button>
+          <button type="button" class="subcat-btn" onclick="quickKnow('信賴保護原則')">信賴保護原則</button>
+          <button type="button" class="subcat-btn" onclick="quickKnow('法律明確性原則')">法律明確性原則</button>
+          <button type="button" class="subcat-btn" onclick="quickKnow('一行為不二罰')">一行為不二罰</button>
+        </div>
+        <div id="knowResults">請輸入或點選法學名詞查詢相關條文與釋字／憲判字。</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const FALLBACK_CONFIG = {
+      main_categories: [
+        "憲法", "民法", "民事特別法", "刑法", "刑事特別法", "商事法",
+        "民事訴訟法", "民訴特別法", "刑事訴訟法", "刑訴特別法", "行政法", "組織法"
+      ],
+      subcategory_laws: {
+        "民事特別法": ["消費者保護法", "金融消費者保護法", "土地法"],
+        "刑事特別法": [
+          "毒品危害防制條例", "貪污治罪條例", "槍砲彈藥刀械管制條例", "組織犯罪防制條例",
+          "洗錢防制法", "性侵害犯罪防治法", "兒童及少年性剝削防制條例", "詐欺犯罪危害防制條例"
+        ],
+        "商事法": ["公司法", "證券交易法", "保險法", "海商法", "票據法"],
+        "民訴特別法": ["家事事件法", "非訟事件法", "強制執行法", "破產法", "消費者債務清理條例", "提存法"],
+        "刑訴特別法": ["少年事件處理法", "軍事審判法", "刑事補償法", "速審法（刑事妥速審判法）", "證人保護法"]
+      },
+      badge_colors: {}
+    };
+
+    const SAMPLE_CASES = {
+      admin: "營業人未辦理營業登記而銷售貨物，經稅捐稽徵機關補徵營業稅並處罰鍰，是否涉及法律明確性原則、一行為不二罰原則或比例原則？應如何檢討救濟途徑？"
+    };
+
+    const AppState = {
+      config: { ...FALLBACK_CONFIG },
+      currentCategory: "全部",
+      currentLawName: "",
+      xianpanGroup: "全部",
+      shiziGroup: "全部"
+    };
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function escapeJs(val) {
+      return String(val ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+    function normalizeListPayload(data) {
+      if (Array.isArray(data)) return data;
+      if (data && Array.isArray(data.results)) return data.results;
+      return [];
+    }
+
+    function formatRulingNo(rulingType, rulingNo) {
+      const type = String(rulingType || "").trim();
+      const no = String(rulingNo || "").trim();
+      if (!no) return "";
+      if (type === "大法官釋字" && no.startsWith("大法官釋字")) {
+        return no.replace(/^大法官釋字\s*/, "");
+      }
+      return no;
+    }
+
+    function formatRulingTitle(item) {
+      const no = String(item?.ruling_no || "").trim();
+      const title = String(item?.title || "").trim();
+      if (!title) return "";
+      const normNo = no.replace(/\s+/g, "");
+      const normTitle = title.replace(/\s+/g, "");
+      if (normTitle === normNo || /^釋字第\d+號$/.test(normTitle)) return "";
+      return title;
+    }
+
+    function renderMarkdownLite(raw) {
+      const lines = String(raw ?? "").replace(/\r\n/g, "\n").split("\n");
+      const html = [];
+      let inList = false;
+
+      const closeList = () => {
+        if (inList) {
+          html.push("</ul>");
+          inList = false;
+        }
+      };
+
+      const inlineFormat = (s) =>
+        escapeHtml(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t) {
+          closeList();
+          continue;
+        }
+        if (/^-{3,}$/.test(t)) {
+          closeList();
+          html.push("<hr style='border:0;border-top:1px solid #d7e6d7;margin:14px 0;'>");
+          continue;
+        }
+        const hMatch = t.match(/^(#{1,4})\s+(.*)$/);
+        if (hMatch) {
+          closeList();
+          const level = Math.min(hMatch[1].length + 1, 4);
+          html.push(`<h${level} style="margin:14px 0 6px;color:var(--brand-start);">${inlineFormat(hMatch[2])}</h${level}>`);
+          continue;
+        }
+        const liMatch = t.match(/^[-*]\s+(.*)$/);
+        if (liMatch) {
+          if (!inList) {
+            html.push("<ul style='margin:6px 0 10px 20px;display:grid;gap:6px;'>");
+            inList = true;
+          }
+          html.push(`<li>${inlineFormat(liMatch[1])}</li>`);
+          continue;
+        }
+        closeList();
+        html.push(`<p style="margin:6px 0;">${inlineFormat(t)}</p>`);
+      }
+      closeList();
+      return html.join("");
+    }
+
+    function formatStatuteText(raw) {
+      let text = String(raw ?? "")
+        .replace(/\r\n/g, "\n")
+        .replace(/\r/g, "\n")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
+      text = text.replace(
+        /([。；：])\s*(?:\n\s*)?([1-9]\d?)[  ]+(?=[^\d])/g,
+        "$1\n$2 "
+      );
+      text = text.replace(/(^|\n)[  ]*([一二三四五六七八九十]+、)/g, "$1\u3000$2");
+      if (!/(^|\n)[1-9]\d?[  ]+/.test(text)) {
+        text = text.replace(
+          /([。；：])\s*(?=(?:（[一二三四五六七八九十]+）|[一二三四五六七八九十]+、)\s*[^\d])/g,
+          "$1\n"
+        );
+      }
+      return text
+        .split("\n")
+        .map(line => {
+          const m = line.match(/^([1-9]\d?)[  ]+(.*)$/);
+          if (m) {
+            return `<span class="para-no">${escapeHtml(m[1])}</span>${escapeHtml(m[2])}`;
+          }
+          return escapeHtml(line);
+        })
+        .join("\n");
+    }
+
+    function getBadgeStyle(cat) {
+      const colors = AppState.config.badge_colors || {};
+      const raw = String(cat || "");
+      const leaf = raw.includes("/") ? raw.split("/").pop() : (raw.includes(":") ? raw.split(":").pop() : raw);
+      const entry = colors[raw] || colors[leaf] || (raw.startsWith("商事法") ? colors["商事法"] : null);
+      if (!entry || typeof entry !== "object") return "";
+      const bg = String(entry.bg || "").trim();
+      const fg = String(entry.fg || "").trim();
+      const safeCss = /^(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)|[a-zA-Z]+)$/;
+      const styles = [];
+      if (safeCss.test(bg)) styles.push(`background:${bg}`);
+      if (safeCss.test(fg)) styles.push(`color:${fg}`);
+      return styles.join(";");
+    }
+
+    function getLawsForCategory(cat) {
+      const subLaws = AppState.config.subcategory_laws || {};
+      const tree = AppState.config.category_tree || {};
+      const list = Array.isArray(subLaws[cat]) && subLaws[cat].length
+        ? subLaws[cat]
+        : (Array.isArray(tree[cat]) ? tree[cat] : []);
+      return list.map(x => String(x).trim()).filter(Boolean);
+    }
+
+    async function loadConfig() {
+      try {
+        const res = await fetch("/static/categories.json", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === "object" && !Array.isArray(data)) {
+            AppState.config = {
+              ...FALLBACK_CONFIG,
+              ...data,
+              main_categories: Array.isArray(data.main_categories) && data.main_categories.length
+                ? data.main_categories
+                : FALLBACK_CONFIG.main_categories,
+              subcategory_laws: data.subcategory_laws && typeof data.subcategory_laws === "object"
+                ? data.subcategory_laws
+                : FALLBACK_CONFIG.subcategory_laws,
+              badge_colors: data.badge_colors && typeof data.badge_colors === "object"
+                ? data.badge_colors
+                : {}
+            };
+          }
+        }
+      } catch (_) {}
+      renderMainCategories();
+      renderSubfilterPanel();
+    }
+
+    function renderMainCategories() {
+      const el = document.getElementById("categoryGroup");
+      const cats = Array.isArray(AppState.config.main_categories) ? AppState.config.main_categories : [];
+      el.innerHTML =
+        `<button type="button" class="cat-btn ${AppState.currentCategory === "全部" ? "active" : ""}" onclick="selectCategory('全部', this)">全部法規</button>` +
+        cats.map(cat =>
+          `<button type="button" class="cat-btn ${AppState.currentCategory === cat ? "active" : ""}" onclick="selectCategory('${escapeJs(cat)}', this)">${escapeHtml(cat)}</button>`
+        ).join("");
+    }
+
+    function renderSubfilterPanel() {
+      const panel = document.getElementById("subfilterPanel");
+      const laws = getLawsForCategory(AppState.currentCategory);
+      if (!laws.length) {
+        panel.classList.remove("visible");
+        AppState.currentLawName = "";
+        return;
+      }
+      panel.classList.add("visible");
+      document.getElementById("lawGroup").innerHTML =
+        `<button type="button" class="subcat-btn ${AppState.currentLawName === "" ? "active" : ""}" onclick="selectLawName('')">全部法規</button>` +
+        laws.map(law =>
+          `<button type="button" class="subcat-btn ${AppState.currentLawName === law ? "active" : ""}" onclick="selectLawName('${escapeJs(law)}')">${escapeHtml(law)}</button>`
+        ).join("");
+    }
+
+    function selectCategory(cat, btnEl) {
+      AppState.currentCategory = cat;
+      AppState.currentLawName = "";
+      document.querySelectorAll("#categoryGroup .cat-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderSubfilterPanel();
+      runStatuteSearch();
+    }
+
+    function selectLawName(law) {
+      AppState.currentLawName = law;
+      renderSubfilterPanel();
+      runStatuteSearch();
+    }
+
+    function filterByLaw(results) {
+      if (!AppState.currentLawName) return results;
+      const target = AppState.currentLawName;
+      const norm = target.replace(/（[^）]*）/g, "").trim();
+      return results.filter(item => {
+        const law = String(item.law_name || "");
+        return law === target || (norm && law.includes(norm));
+      });
+    }
+
+    async function runStatuteSearch() {
+      const container = document.getElementById("statuteResults");
+      try {
+        const q = document.getElementById("statuteQuery").value;
+        const params = new URLSearchParams({
+          category: AppState.currentCategory,
+          subcategory: "",
+          law_name: AppState.currentLawName,
+          q
+        });
+        const res = await fetch("/api/statutes?" + params.toString());
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const filtered = filterByLaw(normalizeListPayload(await res.json()));
+        document.getElementById("statuteCountBadge").textContent = `共 ${filtered.length} 筆`;
+        if (!filtered.length) {
+          container.innerHTML = '<p class="muted">查無符合條件的法條。</p>';
+          return;
+        }
+        container.innerHTML = filtered.map(item => `
+          <article class="statute-item">
+            <div class="statute-head">
+              <div>
+                <span class="badge" style="${getBadgeStyle(item.category)}">${escapeHtml(item.category)}</span>
+                <span class="law-label">${escapeHtml(item.law_name)}</span>
+                <span class="article-label">${escapeHtml(item.article_no)}</span>
+              </div>
+            </div>
+            <p class="statute-content">${formatStatuteText(item.content)}</p>
+          </article>
+        `).join("");
+      } catch (err) {
+        document.getElementById("statuteCountBadge").textContent = "共 0 筆";
+        container.innerHTML = `<p class="muted">法條載入失敗：${escapeHtml(err.message || err)}</p>`;
+      }
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `panel-${tabName}`));
+      if (tabName === "statutes") runStatuteSearch();
+      if (tabName === "xianpan") runRulingSearch("憲判字");
+      if (tabName === "shizi") runRulingSearch("大法官釋字");
+    }
+
+    function selectXianpanGroup(group, btnEl) {
+      AppState.xianpanGroup = group;
+      document.querySelectorAll("#xianpanYearGroup .cat-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      runRulingSearch("憲判字");
+    }
+
+    function selectShiziGroup(group, btnEl) {
+      AppState.shiziGroup = group;
+      document.querySelectorAll("#shiziRangeGroup .cat-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      runRulingSearch("大法官釋字");
+    }
+
+    function toggleRulingSection(btnEl, panelId) {
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+      const isOpen = panel.classList.toggle("open");
+      if (btnEl) {
+        btnEl.classList.toggle("open", isOpen);
+        btnEl.textContent = `${isOpen ? "收起" : "展開"}${btnEl.dataset.label || "內容"}`;
+      }
+    }
+
+    async function runRulingSearch(rulingType) {
+      const isXianpan = rulingType === "憲判字";
+      const container = document.getElementById(isXianpan ? "xianpanResults" : "shiziResults");
+      const badge = document.getElementById(isXianpan ? "xianpanCountBadge" : "shiziCountBadge");
+      try {
+        const q = document.getElementById(isXianpan ? "xianpanQuery" : "shiziQuery").value;
+        const group = isXianpan ? AppState.xianpanGroup : AppState.shiziGroup;
+        const res = await fetch("/api/rulings?" + new URLSearchParams({ ruling_type: rulingType, group, q }));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        const results = normalizeListPayload(payload);
+        const total = Number.isFinite(Number(payload?.total)) ? Number(payload.total) : results.length;
+        badge.textContent = `共 ${total} 筆`;
+        if (!results.length) {
+          container.innerHTML = `<p class="muted">目前尚無符合條件的${escapeHtml(rulingType)}資料。</p>`;
+          return;
+        }
+        container.innerHTML = results.map((item, idx) => {
+          const holdingLabel = isXianpan ? "主文" : "解釋文";
+          const reasoningLabel = isXianpan ? "理由" : "解釋理由書";
+          const safeKey = String(item.id ?? idx).replace(/[^a-zA-Z0-9_-]/g, "_");
+          const hId = `h-${safeKey}-${idx}`;
+          const rId = `r-${safeKey}-${idx}`;
+          const displayTitle = formatRulingTitle(item);
+          const displayNo = formatRulingNo(item.ruling_type, item.ruling_no);
+          return `
+            <article class="statute-item">
+              <div class="statute-head">
+                <div>
+                  <span class="badge" style="${getBadgeStyle(item.ruling_type)}">${escapeHtml(item.ruling_type)}</span>
+                  <span class="law-label">${escapeHtml(displayNo)}</span>
+                  ${displayTitle ? `<span>${escapeHtml(displayTitle)}</span>` : ""}
+                </div>
+                ${!isXianpan && item.ruling_date ? `<span class="meta">日期：${escapeHtml(item.ruling_date)}</span>` : ""}
+              </div>
+              <div class="collapse-actions">
+                <button type="button" class="toggle-btn" data-label="${escapeHtml(holdingLabel)}" onclick="toggleRulingSection(this, '${hId}')">展開${escapeHtml(holdingLabel)}</button>
+                ${item.reasoning ? `<button type="button" class="toggle-btn" data-label="${escapeHtml(reasoningLabel)}" onclick="toggleRulingSection(this, '${rId}')">展開${escapeHtml(reasoningLabel)}</button>` : ""}
+              </div>
+              <div id="${hId}" class="collapse-panel"><p class="statute-content">${formatStatuteText(item.holding)}</p></div>
+              ${item.reasoning ? `<div id="${rId}" class="collapse-panel"><div class="ruling-reasoning">${formatStatuteText(item.reasoning)}</div></div>` : ""}
+            </article>
+          `;
+        }).join("");
+      } catch (err) {
+        badge.textContent = "共 0 筆";
+        container.innerHTML = `<p class="muted">${escapeHtml(rulingType)}載入失敗：${escapeHtml(err.message || err)}</p>`;
+      }
+    }
+
+    function fillSampleCase(key) {
+      const input = document.getElementById("caseQueryInput");
+      if (input && SAMPLE_CASES[key]) {
+        input.value = SAMPLE_CASES[key];
+        input.focus();
+      }
+    }
+
+    function clearCaseAnalysis() {
+      document.getElementById("caseQueryInput").value = "";
+      document.getElementById("analysisStatus").textContent = "支援 Ctrl + Enter 快速送出";
+      document.getElementById("analysisResultCard").style.display = "none";
+      document.getElementById("analysisOutput").innerHTML = "";
+    }
+
+    async function runCaseAnalysis() {
+      const input = document.getElementById("caseQueryInput");
+      const btn = document.getElementById("btnRunAnalysis");
+      const statusEl = document.getElementById("analysisStatus");
+      const cardEl = document.getElementById("analysisResultCard");
+      const outEl = document.getElementById("analysisOutput");
+      const kwBadge = document.getElementById("analysisKeywordsBadge");
+
+      const query = (input.value || "").trim();
+      if (!query) {
+        statusEl.textContent = "請先輸入案件事實或問題。";
+        input.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      statusEl.textContent = "正在檢索資料庫法規、憲判字與釋字並生成分析...";
+
+      try {
+        const res = await fetch("/api/case-analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, focus_area: "綜合" })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail || `HTTP ${res.status}`);
+        }
+
+        const keywords = Array.isArray(data.keywords) ? data.keywords : [];
+        kwBadge.textContent = `關鍵詞：${keywords.length ? keywords.join("、") : "無"}`;
+        outEl.innerHTML = data.analysis ? renderMarkdownLite(data.analysis) : "（未收到分析內容）";
+
+        cardEl.style.display = "block";
+        statusEl.textContent = data.model ? `分析完成（模型：${data.model}）。` : "分析完成。";
+      } catch (err) {
+        cardEl.style.display = "block";
+        kwBadge.textContent = "分析失敗";
+        outEl.innerHTML = `<p class="muted">無法完成案件分析：${escapeHtml(err.message || err)}</p>`;
+        statusEl.textContent = "請確認 ai_analyzer.py 與 GEMINI_API_KEY 設定。";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function quickKnow(term) {
+      const el = document.getElementById("knowQuery");
+      if (el) {
+        el.value = term;
+        runKnowSearch();
+      }
+    }
+
+    async function runKnowSearch() {
+      const input = document.getElementById("knowQuery");
+      const container = document.getElementById("knowResults");
+      const badge = document.getElementById("knowCountBadge");
+      const q = (input.value || "").trim();
+      if (!q) {
+        container.innerHTML = '<p class="muted">請輸入法學名詞。</p>';
+        return;
+      }
+      badge.textContent = "查詢中...";
+      try {
+        const [statRes, shiziRes, xianRes] = await Promise.all([
+          fetch("/api/statutes?" + new URLSearchParams({ category: "全部", q })),
+          fetch("/api/rulings?" + new URLSearchParams({ ruling_type: "大法官釋字", group: "全部", q })),
+          fetch("/api/rulings?" + new URLSearchParams({ ruling_type: "憲判字", group: "全部", q }))
+        ]);
+        const statutes = normalizeListPayload(await statRes.json()).slice(0, 5);
+        const shizi = normalizeListPayload(await shiziRes.json()).slice(0, 5);
+        const xian = normalizeListPayload(await xianRes.json()).slice(0, 5);
+        const total = statutes.length + shizi.length + xian.length;
+        badge.textContent = `相關 ${total} 筆`;
+
+        const rulingHtml = [...xian, ...shizi].map(r => {
+          const displayNo = formatRulingNo(r.ruling_type, r.ruling_no);
+          const title = formatRulingTitle(r);
+          return `
+            <article class="statute-item">
+              <div class="statute-head">
+                <div>
+                  <span class="badge">${escapeHtml(r.ruling_type)}</span>
+                  <span class="law-label">${escapeHtml(displayNo)}</span>
+                  ${title ? `<span>${escapeHtml(title)}</span>` : ""}
+                </div>
+              </div>
+              <p class="statute-content">${formatStatuteText(r.holding || "")}</p>
+            </article>
+          `;
+        }).join("");
+
+        const statuteHtml = statutes.map(s => `
+          <article class="statute-item">
+            <div class="statute-head">
+              <div>
+                <span class="badge">${escapeHtml(s.category)}</span>
+                <span class="law-label">${escapeHtml(s.law_name)}</span>
+                <span class="article-label">${escapeHtml(s.article_no)}</span>
+              </div>
+            </div>
+            <p class="statute-content">${formatStatuteText(s.content || "")}</p>
+          </article>
+        `).join("");
+
+        container.innerHTML = (rulingHtml + statuteHtml) || '<p class="muted">資料庫中暫無符合此名詞的條文或解釋。</p>';
+      } catch (err) {
+        badge.textContent = "查詢失敗";
+        container.innerHTML = `<p class="muted">名詞查詢失敗：${escapeHtml(err.message || err)}</p>`;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      await loadConfig();
+      runStatuteSearch();
+    });
+  </script>
+</body>
+</html>
