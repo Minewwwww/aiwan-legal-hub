@@ -3,4 +3,4 @@ uvicorn[standard]
 jinja2
 apscheduler
 python-multipart
-google-genai
+google-genai>=3.12.0
